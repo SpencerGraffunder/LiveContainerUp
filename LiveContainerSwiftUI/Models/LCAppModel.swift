@@ -110,6 +110,12 @@ class LCAppModel: ObservableObject, Hashable {
         }
     }
     
+    @Published var uiGithubRepo : String {
+        didSet {
+            appInfo.githubRepo = uiGithubRepo
+        }
+    }
+    
     @Published var uiIsMultitaskModeSpecificed : MultitaskSpecified {
         didSet {
             appInfo.multitaskSpecified = uiIsMultitaskModeSpecificed;
@@ -179,6 +185,7 @@ class LCAppModel: ObservableObject, Hashable {
         self.jitLaunchScriptJs = appInfo.jitLaunchScriptJs
         self.uiSpoofSDKVersion = appInfo.spoofSDKVersion
         self.uiRemark = appInfo.remark ?? ""
+        self.uiGithubRepo = appInfo.githubRepo ?? ""
 #if is32BitSupported
         self.uiIs32bit = appInfo.is32bit
 #endif
@@ -525,4 +532,3 @@ class LCAppModel: ObservableObject, Hashable {
             return found
         }
     }
-}

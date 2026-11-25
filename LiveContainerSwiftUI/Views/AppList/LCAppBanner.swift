@@ -15,6 +15,7 @@ protocol LCAppBannerDelegate {
     func installMdm(data: Data)
     func openNavigationView(view: AnyView)
     func promptForGeneratedIconStyle() async -> GeneratedIconStyle?
+    func updateAppFromGithub(model: LCAppModel) async
 }
 
 struct LCAppBanner : View {
@@ -273,6 +274,14 @@ struct LCAppBanner : View {
             }
             sectionChildren.append(multitaskAction)
         }
+
+        // Update from GitHub
+        sectionChildren.append(UIAction(
+            title: "lc.appBanner.updateFromGithub".loc,
+            image: UIImage(systemName: "arrow.triangle.2.circlepath")
+        ) { _ in
+            Task { await delegate.updateAppFromGithub(model: model) }
+        })
 
         // Submenu: Add to Home Screen
         let subMenuActions = [
