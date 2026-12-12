@@ -532,3 +532,4 @@ class LCAppModel: ObservableObject, Hashable {
             return found
         }
     }
+}
