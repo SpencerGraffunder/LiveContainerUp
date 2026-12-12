@@ -42,6 +42,7 @@ jobs:
       archive_path: archive
       UPSTREAM_URL: https://github.com/LiveContainer/LiveContainer.git
       UPSTREAM_BRANCH: main
+      UPSTREAM_MODE: branch  # 3.8.0 tag is ancestor of fork main; track upstream/main
       IN_TAG: ${{ github.event.inputs.upstream_tag }}
       IN_BRANCH: ${{ github.event.inputs.use_branch }}
       IN_DRY: ${{ github.event.inputs.dry_run }}
