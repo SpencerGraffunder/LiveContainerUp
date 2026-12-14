@@ -208,7 +208,11 @@ jobs:
             cat /tmp/up-notes.md
             echo
             echo "## Fork patches included in this build"
-            git log --oneline --no-merges "refs/tags/$TAG..$HEAD_SHA" | sed "s/^/- /"
+            if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              git log --oneline --no-merges "refs/tags/$TAG..$HEAD_SHA"
+            else
+              git log --oneline --no-merges "origin/$DEF..HEAD"
+            fi | sed "s/^/- /"
           } > /tmp/release-notes.md
           git push -q origin "HEAD:refs/tags/$TAG"
           git push -q origin "$OLD:refs/tags/pre-sync/$TAG" || echo "::warning::backup tag pre-sync/$TAG push failed"
