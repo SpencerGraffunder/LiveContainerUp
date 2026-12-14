@@ -204,20 +204,15 @@ jobs:
           HEAD_SHA=$(git rev-parse HEAD)
           UP_OWNER="${UPSTREAM_URL#https://github.com/}"; UP_OWNER="${UP_OWNER%.git}"
           gh api "repos/$UP_OWNER/releases/tags/$TAG" --jq ".body // \"\"" > /tmp/up-notes.md 2>/dev/null || echo "" > /tmp/up-notes.md
-          # Branch mode (and use_branch dispatches) compute TAG from today's date;
-          # refs/tags/$TAG is only created later in this step, so notes must diff
-          # against the upstream base instead.
-          MODE="${UPSTREAM_MODE:-release}"
-          if [ "$MODE" = "branch" ] || ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            BASE_REF=$(git merge-base "upstream/$UPSTREAM_BRANCH" HEAD 2>/dev/null || git rev-parse "upstream/$UPSTREAM_BRANCH")
-          else
-            BASE_REF="refs/tags/$TAG"
-          fi
           {
             cat /tmp/up-notes.md
             echo
             echo "## Fork patches included in this build"
-            git log --oneline --no-merges "$BASE_REF..$HEAD_SHA" | sed "s/^/- /"
+            if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              git log --oneline --no-merges "refs/tags/$TAG..$HEAD_SHA"
+            else
+              git log --oneline --no-merges "origin/$DEF..HEAD"
+            fi | sed "s/^/- /"
           } > /tmp/release-notes.md
           git push -q origin "HEAD:refs/tags/$TAG"
           git push -q origin "$OLD:refs/tags/pre-sync/$TAG" || echo "::warning::backup tag pre-sync/$TAG push failed"
