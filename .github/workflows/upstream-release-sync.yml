@@ -111,9 +111,23 @@ jobs:
             echo "STATE=already" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          if [ -z "$IN_BRANCH" ] && [ "$MODE" = "branch" ]; then
+            RB=$(git ls-remote --heads origin "sync/upstream-*" | awk '{print $2}' | grep -- "-resolved$" | sort | tail -1 | sed "s#refs/heads/##")
+            if [ -n "$RB" ]; then IN_BRANCH="$RB"; echo "Carrying forward previous resolution: $RB"; fi
+          fi
           if [ -n "$IN_BRANCH" ]; then
             git fetch -q origin "$IN_BRANCH"
             git checkout -q -B sync-run "origin/$IN_BRANCH"
+            if [ "$MODE" = "branch" ] && ! git merge -q --no-edit "upstream/$UPSTREAM_BRANCH" 2>/dev/null; then
+              git merge --abort 2>/dev/null || true
+              TITLE="Upstream sync conflict: $TAG (carry-forward)"
+              BODY="The previous resolution branch \`$IN_BRANCH\` no longer merges cleanly with upstream \`$UPSTREAM_BRANCH\`. Re-resolve and push a new \`sync/upstream-<date>-<sha>-resolved\` branch."
+              gh label create upstream-sync-conflict --color ffffff --force -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true
+              EX=$(gh issue list -R "$GITHUB_REPOSITORY" -s open --label upstream-sync-conflict --search "$TITLE in:title" --json number --jq ".[0].number // \"\"" 2>/dev/null || echo "")
+              if [ -n "$EX" ]; then gh issue comment "$EX" -b "$BODY" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; else gh issue create -R "$GITHUB_REPOSITORY" -t "$TITLE" -b "$BODY" -l upstream-sync-conflict >/dev/null 2>&1 || true; fi
+              echo "STATE=conflict" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "STATE=use-branch" >> "$GITHUB_OUTPUT"
             echo "BUILD=true" >> "$GITHUB_OUTPUT"
             if [ "$IN_DRY" != "true" ]; then echo "PUBLISH=true" >> "$GITHUB_OUTPUT"; fi
