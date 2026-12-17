@@ -622,7 +622,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         extract(path, destination, progress)
     }
     
-    func installIpaFile(_ url:URL, replaceApp: LCAppModel? = nil, githubMeta: (repo: String, tag: String)? = nil) async throws {
+    func installIpaFile(_ url:URL, replaceApp: LCAppModel? = nil, githubMeta: (repo: String, tag: String, assetStamp: String)? = nil) async throws {
         let fm = FileManager()
         
         let installProgress = Progress.discreteProgress(totalUnitCount: 100)
@@ -773,6 +773,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         if let githubMeta {
             finalNewApp.githubRepo = githubMeta.repo
             finalNewApp.githubTag = githubMeta.tag
+            finalNewApp.githubAssetStamp = githubMeta.assetStamp
         }
         finalNewApp.installationDate = Date.now
         
@@ -1047,7 +1048,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             if downloadHelper.cancelled {
                 return
             }
-            try await installIpaFile(destinationURL, replaceApp: replaceApp, githubMeta: (repo, release.tag_name))
+            try await installIpaFile(destinationURL, replaceApp: replaceApp, githubMeta: (repo, release.tag_name, ipaAsset.assetStamp))
             try fileManager.removeItem(at: destinationURL)
         } catch {
             errorInfo = error.localizedDescription
@@ -1102,8 +1103,14 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         
         do {
             let release = try await GithubApi.latestRelease(repo: repoStr)
+            // Tag equality alone is not enough: rolling-release repos re-upload the IPA under the
+            // same tag (e.g. pianobar-ios `ios-latest`), so "up to date" also requires the release
+            // asset itself to be unchanged since we installed it (#9). Apps linked before stamps
+            // were recorded have an empty stamp and update once, which is the desired behavior.
             let currentTag = model.appInfo.githubTag ?? ""
-            if !currentTag.isEmpty && currentTag == release.tag_name {
+            let currentStamp = model.appInfo.githubAssetStamp ?? ""
+            let assetStamp = release.ipaAsset?.assetStamp ?? ""
+            if !currentTag.isEmpty && currentTag == release.tag_name && !currentStamp.isEmpty && !assetStamp.isEmpty && currentStamp == assetStamp {
                 updateInfoText = "lc.appList.upToDateMsg %@ %@".localizeWithFormat(model.displayName, release.tag_name)
                 updateInfoShow = true
                 return
@@ -1120,7 +1127,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             if downloadHelper.cancelled {
                 return
             }
-            try await installIpaFile(destinationURL, replaceApp: model, githubMeta: (repoStr, release.tag_name))
+            try await installIpaFile(destinationURL, replaceApp: model, githubMeta: (repoStr, release.tag_name, ipaAsset.assetStamp))
             try fileManager.removeItem(at: destinationURL)
         } catch {
             errorInfo = error.localizedDescription
@@ -1166,8 +1173,11 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             do {
                 self.installprogressVisible = true
                 let release = try await GithubApi.latestRelease(repo: repoStr)
+                // See #9: same tag is not enough when repos re-upload assets under a rolling tag
                 let currentTag = app.appInfo.githubTag ?? ""
-                if !currentTag.isEmpty && currentTag == release.tag_name {
+                let currentStamp = app.appInfo.githubAssetStamp ?? ""
+                let assetStamp = release.ipaAsset?.assetStamp ?? ""
+                if !currentTag.isEmpty && currentTag == release.tag_name && !currentStamp.isEmpty && !assetStamp.isEmpty && currentStamp == assetStamp {
                     upToDate += 1
                     continue
                 }
@@ -1183,7 +1193,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 if downloadHelper.cancelled {
                     break
                 }
-                try await installIpaFile(destinationURL, replaceApp: app, githubMeta: (repoStr, release.tag_name))
+                try await installIpaFile(destinationURL, replaceApp: app, githubMeta: (repoStr, release.tag_name, ipaAsset.assetStamp))
                 try fileManager.removeItem(at: destinationURL)
                 updated += 1
             } catch {
