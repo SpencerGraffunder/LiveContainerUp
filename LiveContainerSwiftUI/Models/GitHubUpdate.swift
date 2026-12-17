@@ -12,6 +12,15 @@ struct GitHubReleaseAsset: Decodable {
     let name: String
     let size: Int64
     let browser_download_url: String
+    /// Changes when the release is edited or its assets re-uploaded. Rolling-release
+    /// repos (e.g. a permanent `ios-latest` tag) swap the IPA under an unchanged tag,
+    /// so the tag alone cannot tell us an update is available (see #9).
+    let updated_at: String?
+
+    /// Stable-ish fingerprint identifying this exact asset build
+    var assetStamp: String {
+        return updated_at ?? "\(name)-\(size)"
+    }
 }
 
 struct GitHubRelease: Decodable {

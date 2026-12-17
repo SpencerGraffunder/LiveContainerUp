@@ -891,4 +891,17 @@
     [self save];
 }
 
+- (NSString*)githubAssetStamp {
+    return _info[@"githubAssetStamp"];
+}
+
+- (void)setGithubAssetStamp:(NSString *)githubAssetStamp {
+    if([githubAssetStamp isEqualToString: @""]) {
+        _info[@"githubAssetStamp"] = nil;
+    } else {
+        _info[@"githubAssetStamp"] = githubAssetStamp;
+    }
+    [self save];
+}
+
 @end

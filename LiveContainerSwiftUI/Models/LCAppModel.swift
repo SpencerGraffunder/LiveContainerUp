@@ -592,6 +592,7 @@ class LCAppModel: ObservableObject, Hashable {
         
         toAppInfo.githubRepo = fromApp.appInfo.githubRepo
         toAppInfo.githubTag = fromApp.appInfo.githubTag
+        toAppInfo.githubAssetStamp = fromApp.appInfo.githubAssetStamp
         
         toAppInfo.autoSaveDisabled = false
         toAppInfo.save()
