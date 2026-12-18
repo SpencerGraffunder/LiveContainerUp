@@ -53,6 +53,8 @@ typedef NS_ENUM(NSInteger, MultitaskSpecified){
 // GitHub repository updates: "owner/repo" and the release tag last installed
 @property NSString* githubRepo;
 @property NSString* githubTag;
+// updated_at of the release asset last installed (detects re-uploads under rolling tags)
+@property NSString* githubAssetStamp;
 @property bool is32bit;
 @property(readonly) bool is32bitEmulator;
 @property UIColor* cachedColor;
