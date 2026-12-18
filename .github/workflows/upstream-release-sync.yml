@@ -190,8 +190,9 @@ jobs:
       - name: Set up Xcode
         if: steps.sync.outputs.BUILD == 'true'
         uses: maxim-lobanov/setup-xcode@v1
+        continue-on-error: true  # runner Xcode drifts (Spec upgrades silently); fall back to the runner's default Xcode
         with:
-          xcode-version: '27.2'
+          xcode-version: 'latest-stable'
 
       - name: Build app
         if: steps.sync.outputs.BUILD == 'true'
