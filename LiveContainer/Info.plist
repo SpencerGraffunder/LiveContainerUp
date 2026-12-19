@@ -36,11 +36,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-<<<<<<< ours
-	<string>3.8.16</string>
-=======
 	<string>3.8.99</string>
->>>>>>> theirs
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleURLTypes</key>
@@ -55,11 +51,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-<<<<<<< ours
-	<string>3.8.16</string>
-=======
 	<string>3.8.99</string>
->>>>>>> theirs
 	<key>GCSupportedGameControllers</key>
 	<array>
 		<dict>
