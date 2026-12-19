@@ -10,10 +10,20 @@ int _NSGetExecutablePath(char* buf, uint32_t* bufsize);
 int csops_audittoken(pid_t pid, unsigned int ops, void * useraddr, size_t usersize, audit_token_t * token);
 #define CS_DEBUGGED 0x10000000
 int csops(pid_t pid, unsigned int ops, void *useraddr, size_t usersize);
-void os_unfair_recursive_lock_lock_with_options(void* lock, uint32_t options);
-void os_unfair_recursive_lock_unlock(void* lock);
-bool os_unfair_recursive_lock_trylock(void* lock);
-bool os_unfair_recursive_lock_tryunlock4objc(void* lock);
+/* The modern SDK declares these in <os/lock.h> (typed, iOS 13+), but the
+   declaration is visible in some targets (SideStoreSupport bridging header)
+   and hidden in others (LiveContainerShared/Dyld.m). Redeclare with the SDK's
+   exact type + availability: an identical redeclaration where visible, a
+   usable prototype where hidden. void* call sites convert implicitly in C. */
+typedef struct os_unfair_recursive_lock_s *lc_orl_ptr;
+__attribute__((availability(ios,introduced=13.0)))
+void os_unfair_recursive_lock_lock_with_options(lc_orl_ptr lock, uint32_t options);
+__attribute__((availability(ios,introduced=13.0)))
+void os_unfair_recursive_lock_unlock(lc_orl_ptr lock);
+__attribute__((availability(ios,introduced=13.0)))
+bool os_unfair_recursive_lock_trylock(lc_orl_ptr lock);
+__attribute__((availability(ios,introduced=13.0)))
+bool os_unfair_recursive_lock_tryunlock4objc(lc_orl_ptr lock);
 
 struct dyld_all_image_infos *_alt_dyld_get_all_image_infos(void);
 void *getDyldBase(void);
